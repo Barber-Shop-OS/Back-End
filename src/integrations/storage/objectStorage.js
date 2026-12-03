@@ -13,6 +13,9 @@ const createStorage = (env = process.env) => {
     region: 'auto',
     endpoint: env.R2_ENDPOINT || `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
     credentials: { accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY },
+    // O SDK assinaria um CRC32 do corpo vazio na URL de PUT, e o arquivo real seria recusado (R2/S3).
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
     // MinIO/ambientes locais usam caminho (http://host/bucket/chave); o R2 aceita os dois.
     forcePathStyle: String(env.R2_FORCE_PATH_STYLE) === 'true',
   });

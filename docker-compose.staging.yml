@@ -1,0 +1,91 @@
+# Homologação local: API em modo produção + serviços externos simulados, sem tocar no ambiente de dev.
+# Tudo isolado no projeto "barberos-staging" (dados descartáveis). Segredos abaixo só valem aqui.
+#   docker compose -f docker-compose.staging.yml up -d --build --wait
+#   docker compose -f docker-compose.staging.yml down -v
+name: barberos-staging
+
+x-api: &api
+  build: .
+  image: barberos-api:staging
+  environment: &api-env
+    NODE_ENV: production
+    PORT: 3000
+    DB_HOST: db
+    DB_USER: barberos
+    DB_PASS: staging-only
+    DB_NAME: barberos
+    JWT_SECRET: staging-only-not-a-real-secret-000000000000
+    TOTP_ENCRYPTION_KEY: staging-only-not-a-real-secret-111111111111
+    CORS_ORIGINS: http://localhost:4300
+    APP_URL: http://localhost:4300
+    TRUST_PROXY: 0
+    MIGRATE_ON_BOOT: "false"
+    MAIL_DRIVER: smtp
+    MAIL_HOST: mail
+    MAIL_PORT: 1025
+    MAIL_FROM: BarberOS <nao-responda@barberos.test>
+    R2_ENDPOINT: http://s3.localhost:9190
+    R2_ACCESS_KEY_ID: staging
+    R2_SECRET_ACCESS_KEY: staging
+    R2_BUCKET: barberos
+    R2_PUBLIC_BASE_URL: http://s3.localhost:9190/barberos
+    R2_FORCE_PATH_STYLE: "true"
+    ABACATEPAY_API_KEY: abc_dev_staging
+    ABACATEPAY_BASE_URL: http://abacatepay:4400/v2
+    ABACATEPAY_METHODS: CARD
+    ABACATEPAY_WEBHOOK_SECRET: staging-only-webhook-secret-1234567890
+    ABACATEPAY_WEBHOOK_PUBLIC_KEY: staging-only-public-key
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: barberos, POSTGRES_USER: barberos, POSTGRES_PASSWORD: staging-only }
+    ports: ["127.0.0.1:5540:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U barberos"]
+      interval: 2s
+      retries: 30
+
+  mail:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:8325:8025"]
+
+  s3:
+    image: adobe/s3mock:3.12.0
+    environment:
+      initialBuckets: barberos
+      COM_ADOBE_TESTING_S3MOCK_HTTPPORT: 9190
+    networks: { default: { aliases: [s3.localhost] } }
+    ports: ["127.0.0.1:9190:9190"]
+
+  abacatepay:
+    image: node:22-alpine
+    command: ["node", "/sim/abacatepay-simulator.js"]
+    volumes: ["./staging:/sim:ro"]
+    environment:
+      WEBHOOK_URL: http://api:3000/api/webhooks/abacatepay
+      WEBHOOK_SECRET: staging-only-webhook-secret-1234567890
+      WEBHOOK_PUBLIC_KEY: staging-only-public-key
+      PUBLIC_URL: http://localhost:4400
+    ports: ["127.0.0.1:4400:4400"]
+
+  # Passo de release: migrations, produtos da cobrança e dados de demonstração.
+  release:
+    <<: *api
+    restart: "no"
+    command: ["sh", "-c", "node scripts/migrate-release.js && node scripts/billing-sync-products.js && NODE_ENV=development node scripts/seed.js"]
+    depends_on:
+      db: { condition: service_healthy }
+      abacatepay: { condition: service_started }
+
+  api:
+    <<: *api
+    depends_on:
+      release: { condition: service_completed_successfully }
+      mail: { condition: service_started }
+      s3: { condition: service_started }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ready"]
+      interval: 2s
+      retries: 30
+    ports: ["127.0.0.1:3300:3000"]

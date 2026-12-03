@@ -7,14 +7,14 @@ API REST do BarberOS, SaaS multi-tenant de agendamento para barbearias (uma barb
 
 ## Stack
 
-Node.js ≥ 20 · Express 4 · Sequelize 6 · MySQL 8 · JWT (HS256) · Joi · Jest + Supertest · ESLint 9
+Node.js ≥ 20 · Express 4 · Sequelize 6 · PostgreSQL 16 · JWT (HS256) · Joi · Jest + Supertest · ESLint 9
 
 ## Rodando localmente
 
 ```bash
 npm install
 cp .env.example .env      # preencha JWT_SECRET (openssl rand -base64 48) e o banco
-docker compose up -d db   # MySQL 8 local (ou use um MySQL seu)
+docker compose up -d db   # PostgreSQL 16 local
 npm run dev               # aplica as migrations pendentes e sobe em http://localhost:3000
 ```
 
@@ -37,6 +37,12 @@ Documentação interativa (Swagger), fora de produção: `http://localhost:3000/
 
 As migrations também são aplicadas automaticamente no boot (`server.js`), com verificação de que o schema
 confere com os models.
+
+## Homologação local (API + front + serviços simulados)
+
+`docker compose -f docker-compose.staging.yml up -d --build --wait` sobe a API em modo produção com PostgreSQL, e-mail
+(Mailpit em http://localhost:8325), storage S3 e um simulador da AbacatePay. Os testes de ponta a ponta ficam no
+front: `npm run test:e2e:up && npm run test:e2e`. Para descartar: `npm run test:e2e:down`.
 
 ## Arquitetura
 
