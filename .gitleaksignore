@@ -1,0 +1,16 @@
+# Falsos positivos do histórico (revisados em 2026-12-03): exemplos de documentação/Swagger
+# (JWT de exemplo truncado, 'Authorization: Bearer <token>' em curl, senha fictícia do README)
+# e um UUID fixo de Idempotency-Key em teste. Nenhum segredo real.
+f6fb10d265a4d9531e88c4f57805aeeb215323a1:docs/openapi.json:generic-api-key:1671
+ce7dec16a22db5726c19e728d188949979f4827f:src/__tests__/integration/appointment/booking-concurrency.test.js:generic-api-key:172
+aff1f46e44128c30e88ffa9decd923ea8843f721:coverage/lcov-report/src/modules/auth/authRoutes.js.html:generic-api-key:435
+927067d04e3b881b4f594e9a57062a8e5ddcd706:README.md:generic-api-key:77
+927067d04e3b881b4f594e9a57062a8e5ddcd706:README.md:generic-api-key:80
+d067ee1402e8f2a6fb52a7cf60ae2f5fa3ae6256:docs/API_README.md:curl-auth-header:167
+d067ee1402e8f2a6fb52a7cf60ae2f5fa3ae6256:docs/API_README.md:curl-auth-header:183
+d067ee1402e8f2a6fb52a7cf60ae2f5fa3ae6256:docs/SWAGGER_DOCUMENTATION.md:curl-auth-header:765
+d067ee1402e8f2a6fb52a7cf60ae2f5fa3ae6256:docs/SWAGGER_DOCUMENTATION.md:generic-api-key:752
+e32f218e0bece2ae70ca7d5c1039efc1163241d1:src/modules/auth/authRoutes.js:generic-api-key:87
+a58e6f9139cc5032294676f3489d1105410a6482:IMPLEMENTATION_GUIDE.md:generic-api-key:132
+a58e6f9139cc5032294676f3489d1105410a6482:DEPLOYMENT_CHECKLIST.md:generic-api-key:259
+a58e6f9139cc5032294676f3489d1105410a6482:DEPLOYMENT_CHECKLIST.md:curl-auth-header:296

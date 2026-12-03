@@ -1,5 +1,5 @@
 # SEC-23: DAST com OWASP ZAP (API scan a partir da especificação OpenAPI).
-# Enquanto não houver staging (BE-44), sobe uma instância temporária da API + MySQL 8 dentro do job.
+# Enquanto não houver staging (BE-44), sobe uma instância temporária da API + PostgreSQL 16 dentro do job.
 # Quando o staging existir, trocar o alvo para a URL de staging e remover a etapa "Subir API".
 name: DAST (OWASP ZAP)
 
@@ -16,22 +16,21 @@ jobs:
   zap-api-scan:
     runs-on: ubuntu-latest
     services:
-      mysql:
-        image: mysql:8.0
+      postgres:
+        image: postgres:16-alpine
         env:
-          MYSQL_ROOT_PASSWORD: dast-root-password
-          MYSQL_DATABASE: barberos_dast
-          MYSQL_USER: barberos
-          MYSQL_PASSWORD: dast-password
-        ports: ['3306:3306']
+          POSTGRES_DB: barberos_dast
+          POSTGRES_USER: barberos
+          POSTGRES_PASSWORD: dast-password
+        ports: ['5432:5432']
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pdast-root-password"
+          --health-cmd="pg_isready -U barberos -d barberos_dast"
           --health-interval=10s --health-timeout=5s --health-retries=10
     env:
       NODE_ENV: development
       PORT: 3000
       DB_HOST: 127.0.0.1
-      DB_PORT: 3306
+      DB_PORT: 5432
       DB_USER: barberos
       DB_PASS: dast-password
       DB_NAME: barberos_dast
